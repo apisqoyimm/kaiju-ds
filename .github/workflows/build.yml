@@ -9,24 +9,29 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container:
-      image: devkitpro/devkitarm:latest
+      image: skylyrac/blocksds:slim-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Compile with devkitARM
+      - name: Compile with BlocksDS
         run: |
           if [ -f "main.c" ] && [ ! -f "source/main.c" ]; then
             mkdir -p source
             mv main.c source/main.c
           fi
           sed -i 's/glPopMatrix()/glPopMatrix(1)/g' source/main.c
-          if [ -f "/opt/devkitpro/examples/nds/hello_world/Makefile" ]; then
-            cp /opt/devkitpro/examples/nds/hello_world/Makefile Makefile
-            sed -i 's/^TARGET.*/TARGET := kaiju_ds/' Makefile
-            sed -i 's/-lnds9/-lnds9 -lm/' Makefile
-          fi
+          cat << 'EOF' > Makefile
+          NAME := kaiju_ds
+          GAME_TITLE := Kaiju Rampage DS
+          GAME_SUBTITLE := Isometric 3D Kaiju
+          GAME_AUTHOR := apisqoyimm
+          SOURCEDIRS := source
+          LIBS := -lnds9 -lm
+          LIBDIRS := $(BLOCKSDS)/libs/libnds
+          include $(BLOCKSDS)/sys/default_makefiles/rom_arm9/Makefile
+          EOF
           make
           ls -lh kaiju_ds.nds
 
