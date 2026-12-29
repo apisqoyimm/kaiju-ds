@@ -22,7 +22,13 @@ jobs:
             mv main.c source/main.c
           fi
           sed -i 's/glPopMatrix()/glPopMatrix(1)/g' source/main.c
+          if [ -f "/opt/devkitpro/examples/nds/hello_world/Makefile" ]; then
+            cp /opt/devkitpro/examples/nds/hello_world/Makefile Makefile
+            sed -i 's/^TARGET.*/TARGET := kaiju_ds/' Makefile
+            sed -i 's/-lnds9/-lnds9 -lm/' Makefile
+          fi
           make
+          ls -lh kaiju_ds.nds
 
       - name: Upload kaiju_ds.nds artifact
         uses: actions/upload-artifact@v4
