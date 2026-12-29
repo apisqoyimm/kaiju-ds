@@ -1,0 +1,31 @@
+name: Build Kaiju DS (.nds)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile with devkitARM
+        run: |
+          if [ -f "main.c" ] && [ ! -f "source/main.c" ]; then
+            mkdir -p source
+            mv main.c source/main.c
+          fi
+          make
+
+      - name: Upload kaiju_ds.nds artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaiju_ds_nds
+          path: kaiju_ds.nds
+          if-no-files-found: error
