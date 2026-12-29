@@ -22,6 +22,7 @@ jobs:
             mv main.c source/main.c
           fi
           sed -i 's/glPopMatrix()/glPopMatrix(1)/g' source/main.c
+          sed -i 's/pmMainLoop()/1/g' source/main.c
           cat << 'EOF' > Makefile
           NAME := kaiju_ds
           GAME_TITLE := Kaiju Rampage DS
